@@ -2,7 +2,7 @@ name: Auto Update SA ss.js
 
 on:
   schedule:
-    - cron: '35 12 * * 1-6' # 台北時間 20:35 (週一至週六)
+    - cron: '35 12 * * *' # 台北時間 20:35
   workflow_dispatch:
 
 jobs:
@@ -22,7 +22,4 @@ jobs:
           GH_TOKEN_88L88: ${{ secrets.GH_TOKEN_88L88 }}
           GH_TOKEN_88LL88: ${{ secrets.GH_TOKEN_88LL88 }}
           GH_TOKEN_8LLL8: ${{ secrets.GH_TOKEN_8LLL8 }}
-          TARGET_DATE: ${{ vars.TARGET_DATE || '' }}
-          BASE_IDX: ${{ vars.BASE_IDX || '115300' }}
-          BASE_DATE: ${{ vars.BASE_DATE || '2026-12-12' }}
         run: node update.js
