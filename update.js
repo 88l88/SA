@@ -1,6 +1,5 @@
 const vm = require('vm');
 
-const SS_URL = 'https://88l88.github.io/SA/ss.js';
 const DDD_URL = 'https://88l88.github.io/888/ddd.js';
 const PILIO_URL = 'https://www.pilio.idv.tw/lto539/list.asp';
 const BALL_URL = 'https://lotto.arclink.com.tw/css/inc/l539_ball.js';
@@ -31,6 +30,21 @@ async function fetchText(url) {
   });
   if (!res.ok) throw new Error(`Fetch failed ${res.status}: ${url}`);
   return await res.text();
+}
+
+async function fetchGitHubFileText(owner, repo, path, token) {
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'sa-ss-updater',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+  const res = await fetch(url, { headers, cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error(`GitHub GET failed ${owner}/${repo}/${path}: ${res.status}`);
+  }
+  const json = await res.json();
+  return Buffer.from(json.content, 'base64').toString('utf8');
 }
 
 function evalJsVars(code, keys) {
@@ -96,7 +110,7 @@ async function upsertGitHubFile({ owner, repo, path, token, content, message }) 
 
 async function main() {
   const [ssCode, dddCode] = await Promise.all([
-    fetchText(SS_URL),
+    fetchGitHubFileText('88l88', 'SA', 'ss.js', process.env.GH_TOKEN_88L88),
     fetchText(DDD_URL),
   ]);
 
